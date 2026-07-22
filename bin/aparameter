@@ -1,0 +1,9 @@
+input trajectory filename
+output filename
+Euclidean distance threshold
+energy unit system conversion             1: au2ev, 2: au2cm, 0: au, 11:ev2au, 22:cm2au
+energy preprocessing                      1: yes, 0: no
+lower energy
+upper energy
+feature vector conversing function type   1: Exponential function, 2: Fractional functions, 3: linear functions(normally, c=1)
+constant in the function
