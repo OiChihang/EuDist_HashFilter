@@ -1,14 +1,14 @@
 # Molecular Feature Array Euclidean Distance Filter
 
-A Fortran package for filtering out molecules with similar molecular structures in xyz format.
+A Fortran package for Hash-grid-based filtering out molecules with similar configurations in XYZ format.
 
 ## Features
 
 - XYZ trajectory file parsing
-- Energy range filtering 
-- Molecular structure vector-based representation
+- Energy range pre-filtering 
+- Vector-based molecular structure representation
 - Mitigation of oversampling [ref.1]
-- Permutation invariance of identical atoms enforced through invariant polynomials [ref.2]
+- Permutation invariance of indistinguishable atoms enforced through invariant polynomials [ref.2]
 - Asymptotic complexity reduction via hash-grid-based spatial partitioning [ref.3]
 - Dataset filtering and preprocessing utilities
 
@@ -58,15 +58,12 @@ The workflow is
 
 1. The input trajectory should contain
 
-- Cartesian coordinates (Å)
-- Single Point Energy (Hartree)
-- Atom Symbols.
+  - Number of Atoms in the molecule or system
+  - Single Point Energy (Hartree)
+  - Atom Symbols
+  - Cartesian Coordinates (Å)
 
-Users can modify the code to contain any molecular properties, such as
-
-- Dipole Moment Components (Debye).
-
-Example
+  Example
 
 ```bash
 6
@@ -77,19 +74,43 @@ H   ...
 ...
 ```
 
-2. Invariant polynomials and xyz module
+Users can modify the code to adapt to any molecular properties, such as
 
-The elements of a vector are functions of the internuclear distances.
+- Dipole Moment Components (Debye)
 
-Users can implement invariants themselves in the src/fi.f90.
+2. Invariants and xyz module
 
-The author suggests using an invariant polynomial with a similar number to the combination of n taken 2.
+  - The elements of a molecular feature vector are functions of the internuclear distances.
+  - About invariant: a function which remains unchanged when a specified transformation is applied.
+  - Users can implement invariants themselves in the src/fi.f90. 
+  - The author suggests using invariant polynomials with a number (nfeat) similar to or a little more than the combination of n taken 2, where n is the number of atoms.
+  - Users should modify the variable named nfeat in xyz module.
 
-Users should modify the variable named nfeat in xyz module.
+  e.g. H<sub>2</sub>O
+  
+  The internuclear distances are set as follows.
+  
+  ```bash
+  r(1) = r(H1-O)
+  r(2) = r(H2-O)
+  r(3) = r(H1-H2)
+  ```
+  
+  The Group of water is C<sub>2v</sub>. The molecule remains unchanged after exchanging two hydrogen atoms.
+
+  ```bash
+  p(1) = r(1) + r(2)
+  p(2) = r(3)
+  p(3) = r(1) * r(2)
+  ```
+  
+  The combination of 3 taken 2 is 3. So you can use the three polynomials as feature vector elements. You can also choose to use invariants with more and higher orders.
 
 3. parameters
 
-Users can modify the parameter in bin/aparameter.
+The input used in the program is provided in bin/aparameter.
+
+Users can modify the following parameters:
 
 ```bash
 input trajectory filename
@@ -105,12 +126,14 @@ constant in the function
 
 ## Usage
 
+User can run the program directly,
+
 ``` bash
 cd bin/
 ./euDist_filter
 ```
 
-or
+or use script (recommended).
 
 ``` bash
 cd bin/
@@ -127,8 +150,9 @@ cd bin/
 
 ## Citation
 
-If you use this code in your research, please cite this GitHub repository.
-The author appreciates your citation.
+If you use this code in your research, please cite this GitHub repository as https://github.com/OiChihang/EuDist_HashFilter
+
+The author appreciates your citations.
 
 ## Acknowledgments
 
@@ -136,4 +160,4 @@ The author gratefully acknowledges the use of the following artificial intellige
 
 - ChatGPT by OpenAI (https://chat.openai.com)
 - Claude by Anthropic (https://claude.ai)
-- DeepSeek by DeepSeek (https://www.deepseek.com)
+- DeepSeek (https://www.deepseek.com)
